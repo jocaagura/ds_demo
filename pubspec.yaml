@@ -1,0 +1,26 @@
+name: ds_demo
+description: Demo Flutter para mostrar como un sistema de diseño cambia la narrativa sin cambiar la vista.
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.10.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  google_fonts: ^8.1.0
+  jocaaguraarchetype: ^4.3.0
+  text_responsive: ^1.2.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/design_system/
+    - assets/images/

@@ -1,0 +1,12 @@
+{
+  "name": "Design System Switcher",
+  "short_name": "DS Switcher",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#6750A4",
+  "description": "Demo de sistemas de diseño en Flutter.",
+  "orientation": "portrait-primary",
+  "prefer_related_applications": false,
+  "icons": []
+}
