@@ -10,7 +10,7 @@ class DsTextHeaderWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text,
-      style: Theme.of(context).textTheme.displaySmall,
+      style: Theme.of(context).textTheme.displayLarge,
       textAlign: TextAlign.start,
     );
   }
@@ -38,7 +38,7 @@ class DsParagraphText extends StatelessWidget {
       width: double.infinity,
       child: ParagraphTextWidget(
         text,
-        style: Theme.of(context).textTheme.bodyLarge,
+        style: Theme.of(context).textTheme.bodyMedium,
       ),
     );
   }

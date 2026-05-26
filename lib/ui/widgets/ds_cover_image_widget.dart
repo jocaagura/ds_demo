@@ -23,7 +23,7 @@ class DsCoverImageWidget extends StatelessWidget {
       decoration: BoxDecoration(
         color: theme.colorScheme.primaryContainer,
         borderRadius: BorderRadius.circular(tokens.borderRadiusXl),
-        border: Border.all(color: theme.colorScheme.outlineVariant),
+        border: Border.all(width: tokens.spacingSm, color: theme.primaryColor),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(tokens.borderRadiusLg),

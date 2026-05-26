@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:jocaaguraarchetype/jocaaguraarchetype.dart';
 
+import 'demo_google_font.dart';
+
 enum DemoDesignSystemType { defaultDs, children, teens, olderAdults }
 
 extension DemoDesignSystemTypeLabel on DemoDesignSystemType {
@@ -44,6 +46,15 @@ extension DemoDesignSystemTypeLabel on DemoDesignSystemType {
         'Identidad, energia visual y una lectura mas dinamica.',
       DemoDesignSystemType.olderAdults =>
         'Alto contraste, tipografia amplia y menor densidad visual.',
+    };
+  }
+
+  String get defaultFont {
+    return switch (this) {
+      DemoDesignSystemType.defaultDs => DemoGoogleFonts.lato,
+      DemoDesignSystemType.children => DemoGoogleFonts.nunito,
+      DemoDesignSystemType.teens => DemoGoogleFonts.montserrat,
+      DemoDesignSystemType.olderAdults => DemoGoogleFonts.atkinsonHyperlegible,
     };
   }
 }

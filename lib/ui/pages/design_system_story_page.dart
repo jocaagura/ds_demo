@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:jocaaguraarchetype/jocaaguraarchetype.dart';
 
 import '../../domain/demo_design_system_loader.dart';
+import '../../domain/demo_google_font.dart';
 import '../widgets/ds_cover_image_widget.dart';
 import '../widgets/ds_primary_button_widget.dart';
 import '../widgets/ds_text_widgets.dart';
 import '../widgets/panel_widget.dart';
+import 'live_design_system_editor_page.dart';
 
 class DesignSystemStoryApp extends StatefulWidget {
   const DesignSystemStoryApp({
@@ -28,12 +29,15 @@ class _DesignSystemStoryAppState extends State<DesignSystemStoryApp> {
 
   late BlocDesignSystem _dsBloc;
   late DemoDesignSystemType _selectedType;
+  late String _selectedFont;
+  ThemeMode _themeMode = ThemeMode.light;
   bool _isLoading = false;
 
   @override
   void initState() {
     super.initState();
     _selectedType = widget.initialDesignSystem.type;
+    _selectedFont = _selectedType.defaultFont;
     _dsBloc = BlocDesignSystem(widget.initialDesignSystem.designSystem);
   }
 
@@ -56,6 +60,10 @@ class _DesignSystemStoryAppState extends State<DesignSystemStoryApp> {
 
       setState(() {
         _selectedType = loaded.type;
+        _selectedFont = loaded.type.defaultFont;
+        _themeMode = loaded.type == DemoDesignSystemType.teens
+            ? ThemeMode.dark
+            : ThemeMode.light;
         _dsBloc = BlocDesignSystem(loaded.designSystem);
         _isLoading = false;
       });
@@ -89,12 +97,12 @@ class _DesignSystemStoryAppState extends State<DesignSystemStoryApp> {
 
             final ThemeData lightTheme = _themeFor(
               designSystem: designSystem,
-              type: _selectedType,
+              font: _selectedFont,
               brightness: Brightness.light,
             );
             final ThemeData darkTheme = _themeFor(
               designSystem: designSystem,
-              type: _selectedType,
+              font: _selectedFont,
               brightness: Brightness.dark,
             );
 
@@ -104,13 +112,20 @@ class _DesignSystemStoryAppState extends State<DesignSystemStoryApp> {
               scaffoldMessengerKey: _messengerKey,
               theme: lightTheme,
               darkTheme: darkTheme,
-              themeMode: _selectedType == DemoDesignSystemType.teens
-                  ? ThemeMode.dark
-                  : ThemeMode.light,
+              themeMode: _themeMode,
               home: DesignSystemStoryPage(
+                dsBloc: _dsBloc,
                 selectedType: _selectedType,
+                selectedFont: _selectedFont,
+                themeMode: _themeMode,
                 isLoading: _isLoading,
                 onTypePressed: _changeDesignSystem,
+                onGoogleFontChanged: (String font) {
+                  setState(() => _selectedFont = font);
+                },
+                onThemeModeChanged: (ThemeMode mode) {
+                  setState(() => _themeMode = mode);
+                },
               ),
             );
           },
@@ -119,23 +134,14 @@ class _DesignSystemStoryAppState extends State<DesignSystemStoryApp> {
 
   ThemeData _themeFor({
     required ModelDesignSystem designSystem,
-    required DemoDesignSystemType type,
+    required String font,
     required Brightness brightness,
   }) {
     final ThemeData base = designSystem.toThemeData(brightness: brightness);
-    final TextTheme googleTextTheme = switch (type) {
-      DemoDesignSystemType.defaultDs => GoogleFonts.latoTextTheme(
-        base.textTheme,
-      ),
-      DemoDesignSystemType.children => GoogleFonts.nunitoTextTheme(
-        base.textTheme,
-      ),
-      DemoDesignSystemType.teens => GoogleFonts.montserratTextTheme(
-        base.textTheme,
-      ),
-      DemoDesignSystemType.olderAdults =>
-        GoogleFonts.atkinsonHyperlegibleTextTheme(base.textTheme),
-    };
+    final TextTheme googleTextTheme = DemoGoogleFonts.applyTo(
+      font,
+      base.textTheme,
+    );
 
     return base.copyWith(
       textTheme: googleTextTheme,
@@ -151,15 +157,25 @@ class _DesignSystemStoryAppState extends State<DesignSystemStoryApp> {
 
 class DesignSystemStoryPage extends StatelessWidget {
   const DesignSystemStoryPage({
+    required this.dsBloc,
     required this.selectedType,
+    required this.selectedFont,
+    required this.themeMode,
     required this.isLoading,
     required this.onTypePressed,
+    required this.onGoogleFontChanged,
+    required this.onThemeModeChanged,
     super.key,
   });
 
+  final BlocDesignSystem dsBloc;
   final DemoDesignSystemType selectedType;
+  final String selectedFont;
+  final ThemeMode themeMode;
   final bool isLoading;
   final ValueChanged<DemoDesignSystemType> onTypePressed;
+  final ValueChanged<String> onGoogleFontChanged;
+  final ValueChanged<ThemeMode> onThemeModeChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -185,6 +201,26 @@ class DesignSystemStoryPage extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: <Widget>[
                         _Header(selectedType: selectedType),
+                        SizedBox(height: tokens.spacing),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: OutlinedButton.icon(
+                            onPressed: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (BuildContext context) =>
+                                    LiveDesignSystemEditorPage(
+                                      dsBloc: dsBloc,
+                                      themeMode: themeMode,
+                                      selectedFont: selectedFont,
+                                      onThemeModeChanged: onThemeModeChanged,
+                                      onGoogleFontChanged: onGoogleFontChanged,
+                                    ),
+                              ),
+                            ),
+                            icon: const Icon(Icons.construction_outlined),
+                            label: const Text('Abrir editor vivo del DS'),
+                          ),
+                        ),
                         SizedBox(height: tokens.spacingLg),
                         const DsCoverImageWidget(
                           imagePath: 'assets/images/cover_design_system.png',
